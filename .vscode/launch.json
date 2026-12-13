@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Java Banking System",
+            "request": "launch",
+            "mainClass": "Main",
+            "classPaths": [
+                "$Auto",
+                "${workspaceFolder}\\lib\\postgresql-42.7.15.jar"
+            ]
+        }
+    ]
+}
