@@ -51,7 +51,7 @@ public final class PasswordHasher {
             byte[] salt = Base64.getDecoder().decode(parts[2]);
             byte[] expectedKey = Base64.getDecoder().decode(parts[3]);
             if (salt.length < SALT_LENGTH_BYTES ||
-                    expectedKey.length != KEY_LENGTH_BITS / 4) {
+                    expectedKey.length != KEY_LENGTH_BITS / Byte.SIZE) {
                 return false;
             }
 

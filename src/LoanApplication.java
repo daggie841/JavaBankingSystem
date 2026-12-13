@@ -1,14 +1,19 @@
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
 
 public class LoanApplication {
 
+    private static final BigDecimal INTEREST_RATE =
+            new BigDecimal("0.10");
+
     private String loanId;
     private String accountNumber;
     private BigDecimal amount;
+    private BigDecimal interestAmount;
     private BigDecimal amountRepaid;
     private BigDecimal outstandingBalance;
     private String purpose;
@@ -26,8 +31,11 @@ public class LoanApplication {
         this.loanId = UUID.randomUUID().toString();
         this.accountNumber = accountNumber;
         this.amount = amount;
+        this.interestAmount = amount.multiply(INTEREST_RATE)
+                .setScale(2, RoundingMode.HALF_UP);
         this.amountRepaid = BigDecimal.ZERO;
-        this.outstandingBalance = amount;
+        this.outstandingBalance = amount.add(interestAmount)
+                .setScale(2, RoundingMode.HALF_UP);
         this.purpose = purpose;
         this.status = "PENDING";
         this.applicationDate = LocalDateTime.now();
@@ -45,6 +53,14 @@ public class LoanApplication {
 
     public BigDecimal getAmount() {
         return amount;
+    }
+
+    public BigDecimal getInterestAmount() {
+        return interestAmount;
+    }
+
+    public BigDecimal getTotalRepaymentDue() {
+        return amount.add(interestAmount);
     }
 
     public BigDecimal getAmountRepaid() {
@@ -148,8 +164,14 @@ public class LoanApplication {
         System.out.println("Loan ID: " + loanId);
         System.out.println("Account Number: " + accountNumber);
 
-        System.out.println("Original Loan: KSh "
+        System.out.println("Loan Principal: KSh "
                 + amount.toPlainString());
+
+        System.out.println("Interest (10%): KSh "
+                + interestAmount.toPlainString());
+
+        System.out.println("Total Repayment Due: KSh "
+                + getTotalRepaymentDue().toPlainString());
 
         System.out.println("Amount Repaid: KSh "
                 + amountRepaid.toPlainString());

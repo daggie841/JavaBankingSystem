@@ -14,8 +14,7 @@ public class TransactionDAO {
                        Transaction transaction) throws SQLException {
 
         String sql = """
-            INSERT INTO transactions
-            (transaction_id, account_number, transaction_type,
+            INSERT INTO transactions (transaction_id, account_number, transaction_type,
              amount, balance_after, transaction_date)
             VALUES (?, ?, ?, ?, ?, ?)
             """;

@@ -328,9 +328,15 @@ public class Bank {
             String purpose,
             int termDays) {
 
-        if (account == null ||
-                findAccount(account.getAccountNumber()) == null) {
+        if (account == null) {
 
+            throw new IllegalArgumentException("Invalid account.");
+        }
+
+        Account accountWithCurrentBalance =
+                findAccount(account.getAccountNumber());
+
+        if (accountWithCurrentBalance == null) {
             throw new IllegalArgumentException("Invalid account.");
         }
 
@@ -349,6 +355,12 @@ public class Bank {
             );
         }
 
+        if (amount.compareTo(accountWithCurrentBalance.getBalance()) > 0) {
+            throw new IllegalArgumentException(
+                "Loan amount cannot exceed the account's current savings."
+            );
+        }
+
         if (purpose == null || purpose.trim().isEmpty()) {
 
             throw new IllegalArgumentException(
@@ -363,7 +375,7 @@ public class Bank {
         }
 
         LoanApplication application = new LoanApplication(
-            account.getAccountNumber(),
+            accountWithCurrentBalance.getAccountNumber(),
             amount,
             purpose,
             termDays
@@ -489,6 +501,14 @@ public class Bank {
             return;
         }
 
+        if (application.getAmount().compareTo(account.getBalance()) > 0) {
+            System.out.println(
+                "Loan cannot be approved because the requested amount "
+                + "exceeds the customer's current savings."
+            );
+            return;
+        }
+
         Transaction transaction =
                 account.creditLoan(application.getAmount());
 
@@ -508,6 +528,16 @@ public class Bank {
         System.out.println(
             "Loan Amount: KSh " +
             application.getAmount().toPlainString()
+        );
+
+        System.out.println(
+            "Interest (10%): KSh " +
+            application.getInterestAmount().toPlainString()
+        );
+
+        System.out.println(
+            "Total Repayment Due: KSh " +
+            application.getTotalRepaymentDue().toPlainString()
         );
 
         System.out.println(
@@ -731,6 +761,7 @@ public class Bank {
     public void displayLoanReport() {
 
         BigDecimal totalApproved = BigDecimal.ZERO;
+        BigDecimal totalInterest = BigDecimal.ZERO;
         BigDecimal totalRepaid = BigDecimal.ZERO;
         BigDecimal totalOutstanding = BigDecimal.ZERO;
 
@@ -775,6 +806,10 @@ public class Bank {
                     application.getAmount()
                 );
 
+                totalInterest = totalInterest.add(
+                    application.getInterestAmount()
+                );
+
                 totalRepaid = totalRepaid.add(
                     application.getAmountRepaid()
                 );
@@ -799,6 +834,11 @@ public class Bank {
         System.out.println(
             "Total Loans Disbursed: KSh " +
             totalApproved.toPlainString()
+        );
+
+        System.out.println(
+            "Total Interest Charged: KSh " +
+            totalInterest.toPlainString()
         );
 
         System.out.println(
